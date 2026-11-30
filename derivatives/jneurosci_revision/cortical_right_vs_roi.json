@@ -1,0 +1,68 @@
+{
+  "estimator": "Unweighted mean of 28 participant means of signed fixed-effects COPEs",
+  "evidence_commit": "0514dd14bff56e33369a12603225dc99b153ea25",
+  "n_participants": 28,
+  "n_runs": 79,
+  "p_adjustment": "Holm across all four two-sided tests",
+  "results": [
+    {
+      "ci95_unadjusted": [
+        -0.9686729512962721,
+        0.5069275092176458
+      ],
+      "contrast_weights": "(VLPFC - TPJ in reward) + (VLPFC - TPJ in punishment)",
+      "cope": 16,
+      "df": 27,
+      "mean_cope": -0.2308727210393131,
+      "p_holm": 1.0,
+      "p_two_sided": 0.5262488275561007,
+      "seed": "interactionC4",
+      "t": -0.6420595643976951
+    },
+    {
+      "ci95_unadjusted": [
+        -0.7557334645248573,
+        0.5832330594113592
+      ],
+      "contrast_weights": "(VLPFC - TPJ in reward) - (VLPFC - TPJ in punishment)",
+      "cope": 19,
+      "df": 27,
+      "mean_cope": -0.0862502025567491,
+      "p_holm": 1.0,
+      "p_two_sided": 0.7935257760140232,
+      "seed": "interactionC4",
+      "t": -0.26433939085839875
+    },
+    {
+      "ci95_unadjusted": [
+        -1.3208989781217984,
+        0.23327156756608802
+      ],
+      "contrast_weights": "(VLPFC - TPJ in reward) + (VLPFC - TPJ in punishment)",
+      "cope": 16,
+      "df": 27,
+      "mean_cope": -0.5438137052778551,
+      "p_holm": 0.6500696912147246,
+      "p_two_sided": 0.16251742280368114,
+      "seed": "interactionC5",
+      "t": -1.4358958981241683
+    },
+    {
+      "ci95_unadjusted": [
+        -0.5618181192671182,
+        0.9847296726078051
+      ],
+      "contrast_weights": "(VLPFC - TPJ in reward) - (VLPFC - TPJ in punishment)",
+      "cope": 19,
+      "df": 27,
+      "mean_cope": 0.21145577667034343,
+      "p_holm": 1.0,
+      "p_two_sided": 0.5793677887068955,
+      "seed": "interactionC5",
+      "t": 0.5610837476056989
+    }
+  ],
+  "roi": "right VS, reward > punishment block activation",
+  "roi_sha256_uncompressed_membership": "4944d22d3a64bda57a02772d24589f42054127633d0fd04d0de4cca0efb17ddb",
+  "roi_voxels": 120
+}
