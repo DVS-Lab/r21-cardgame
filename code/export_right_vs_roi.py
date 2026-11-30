@@ -30,7 +30,7 @@ CONTRASTS = {
 }
 
 
-def get_frozen_paths(repro, project, model, template, masks):
+def verified_group_fits(repro, project, model, template, masks):
     hist, pub = repro.hist, repro.pub
     seed, cope = model["seed"], model["cope"]
     matches = {}
@@ -53,10 +53,14 @@ def get_frozen_paths(repro, project, model, template, masks):
         ).encode()).hexdigest()
         hist.require(group.parents[2].name == f"{seed}-cope{cope}-{signature[:16]}",
                      f"Frozen inputs changed for {seed} COPE {cope}")
-        matches[signature] = paths
+        matches.setdefault(signature, []).append((group, paths))
     hist.require(len(matches) == 1,
                  f"Expected one verified input set for {seed} COPE {cope}, found {len(matches)}")
     return next(iter(matches.values()))
+
+
+def get_frozen_paths(repro, project, model, template, masks):
+    return verified_group_fits(repro, project, model, template, masks)[-1][1]
 
 
 def summarize(values):

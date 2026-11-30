@@ -60,6 +60,7 @@ RESULT = "derivatives/jneurosci_revision/cortical_reproduction.json"
 PROGRESS = "derivatives/jneurosci_revision/cortical_reproduction_status.json"
 FIGURE = "derivatives/jneurosci_revision/cortical_figure.json"
 RIGHT_VS_ROI = "derivatives/jneurosci_revision/cortical_right_vs_roi.json"
+NEUROVAULT_MAPS = "derivatives/jneurosci_revision/neurovault_cortical_maps_0514dd14.zip"
 SOURCE_INVENTORY = "derivatives/jneurosci_revision/cortical_source_inventory.json"
 LAUNCH = "logs/rerunL3_date-2021-11-22T2250.log"
 LAUNCH_SHA = "629080f3f7ff11e75bc72f9bf7a394cec369cd915ed50c22b15c696f79a1a397"
@@ -462,9 +463,15 @@ def git_publish(project, path, data):
         SOURCE_INVENTORY: "source inventory",
         FIGURE: "figure data",
         RIGHT_VS_ROI: "right VS ROI results",
+        NEUROVAULT_MAPS: "NeuroVault group maps",
     }
     require(path in labels, "invalid aggregate export path")
-    payload = json.dumps(data, indent=2, sort_keys=True, allow_nan=False) + "\n"
+    if path == NEUROVAULT_MAPS:
+        from export_neurovault_cortical_maps import validate_bundle
+        validate_bundle(data)
+        payload = data
+    else:
+        payload = (json.dumps(data, indent=2, sort_keys=True, allow_nan=False) + "\n").encode("utf-8")
 
     def git(*args, **kwargs):
         return subprocess.run(
@@ -477,11 +484,17 @@ def git_publish(project, path, data):
 
     with tempfile.TemporaryDirectory() as temp:
         env = dict(os.environ, GIT_INDEX_FILE=str(Path(temp) / "index"))
+        blob = subprocess.run(["git", "-C", str(project), "hash-object", "-w", "--stdin"],
+                              input=payload, check=True, stdout=subprocess.PIPE).stdout.decode("ascii").strip()
         for retry in range(3):
             git("fetch", "--no-tags", "origin", "refs/heads/main")
             parent = git("rev-parse", "FETCH_HEAD")
             git("read-tree", parent, env=env)
-            blob = git("hash-object", "-w", "--stdin", input=payload)
+            if path == NEUROVAULT_MAPS and git("ls-tree", parent, "--", path):
+                require(blob == git("rev-parse", parent + ":" + path),
+                        "An immutable NeuroVault archive already exists with different bytes")
+                print("Archive already published at " + parent[:12], flush=True)
+                return
             git("update-index", "--add", "--cacheinfo", "100644," + blob + "," + path, env=env)
             tree = git("write-tree", env=env)
             if tree == git("rev-parse", parent + "^{tree}"):
